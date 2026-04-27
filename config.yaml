@@ -1,0 +1,26 @@
+admin:
+  secret: change-me-for-local-dev
+
+redis:
+  addr: redis:6379
+  username: ""
+  password: ""
+  db: 0
+
+http:
+  port: "8080"
+
+rate_limit:
+  window: 1m
+
+proxy:
+  request_timeout: 5s
+  get_retries: 2
+  cb_failure_threshold: 3
+  cb_open_timeout: 30s
+  cb_half_open_max_requests: 1
+  routes:
+    - path_prefix: /api/v1/echo
+      upstreams:
+        - http://echo:8080
+        - http://echo2:8080

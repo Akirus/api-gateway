@@ -1,0 +1,24 @@
+### Generate bearer token via admin API
+#
+# For docker-compose local dev:
+# - gateway: http://localhost:8080
+# - admin secret: change-me-for-local-dev
+
+@baseUrl = http://localhost:8080
+@adminSecret = change-me-for-local-dev
+
+POST {{baseUrl}}/admin/tokens
+Content-Type: application/json
+X-Admin-Secret: {{adminSecret}}
+
+{
+  "rate_limit": 10,
+  "expires_at": "2099-01-01T00:00:00Z",
+  "allowed_routes": [
+    "/api/v1/echo/*"
+  ]
+}
+
+> {%
+  client.global.set("gateway_token", response.body.api_key);
+%}

@@ -1,0 +1,9 @@
+### Call echo service through gateway
+#
+# Run `01-generate-token.http` first. It stores the token in `gateway_token`.
+
+@baseUrl = http://localhost:8080
+
+GET {{baseUrl}}/api/v1/echo/hello
+Authorization: Bearer {{gateway_token}}
+

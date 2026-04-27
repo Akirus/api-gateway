@@ -1,0 +1,27 @@
+.idea/
+
+# IntelliJ module files
+*.iml
+
+# Go build outputs
+bin/
+dist/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test and coverage artifacts
+*.test
+coverage.out
+cover.out
+
+# Local environment files
+.env
+.env.*
+
+# OS/editor noise
+.DS_Store
+*.log
+.codex

@@ -1,0 +1,67 @@
+{
+  "family": "api-gateway-task",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "512",
+  "memory": "1024",
+  "executionRoleArn": "arn:aws:iam::<account-id>:role/ecsTaskExecutionRole",
+  "taskRoleArn": "arn:aws:iam::<account-id>:role/api-gateway-task-role",
+  "containerDefinitions": [
+    {
+      "name": "gateway",
+      "image": "<account-id>.dkr.ecr.<region>.amazonaws.com/api-gateway-task:latest",
+      "essential": true,
+      "portMappings": [
+        {
+          "containerPort": 8080,
+          "hostPort": 8080,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        {
+          "name": "CONFIG_PATH",
+          "value": "/app/config/config.yaml"
+        }
+      ],
+      "secrets": [
+        {
+          "name": "ADMIN_SECRET",
+          "valueFrom": "arn:aws:secretsmanager:<region>:<account-id>:secret:api-gateway/admin-secret"
+        },
+        {
+          "name": "REDIS_PASSWORD",
+          "valueFrom": "arn:aws:secretsmanager:<region>:<account-id>:secret:api-gateway/redis-password"
+        }
+      ],
+      "mountPoints": [
+        {
+          "sourceVolume": "gateway-config",
+          "containerPath": "/app/config",
+          "readOnly": true
+        }
+      ],
+      "healthCheck": {
+        "command": ["CMD-SHELL", "wget -qO- http://localhost:8080/healthz || exit 1"],
+        "interval": 30,
+        "timeout": 5,
+        "retries": 3,
+        "startPeriod": 15
+      },
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/api-gateway-task",
+          "awslogs-region": "<region>",
+          "awslogs-stream-prefix": "gateway"
+        }
+      }
+    }
+  ],
+  "volumes": [
+    {
+      "name": "gateway-config",
+      "host": {}
+    }
+  ]
+}

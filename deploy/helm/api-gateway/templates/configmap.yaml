@@ -1,0 +1,37 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "api-gateway.fullname" . }}-config
+  labels:
+    {{- include "api-gateway.labels" . | nindent 4 }}
+data:
+  config.yaml: |
+    admin:
+      secret: placeholder-overridden-by-env
+
+    redis:
+      addr: {{ .Values.redis.addr | quote }}
+      username: {{ .Values.redis.username | quote }}
+      password: {{ .Values.redis.password | quote }}
+      db: {{ .Values.redis.db }}
+
+    http:
+      port: "8080"
+
+    rate_limit:
+      window: {{ .Values.rateLimit.window | quote }}
+
+    proxy:
+      request_timeout: {{ .Values.proxy.requestTimeout | quote }}
+      get_retries: {{ .Values.proxy.getRetries }}
+      cb_failure_threshold: {{ .Values.proxy.cbFailureThreshold }}
+      cb_open_timeout: {{ .Values.proxy.cbOpenTimeout | quote }}
+      cb_half_open_max_requests: {{ .Values.proxy.cbHalfOpenMaxRequests }}
+      routes:
+      {{- range .Values.proxy.routes }}
+        - path_prefix: {{ .pathPrefix | quote }}
+          upstreams:
+          {{- range .upstreams }}
+            - {{ . | quote }}
+          {{- end }}
+      {{- end }}
